@@ -1,0 +1,250 @@
+## Source to reproduce "Yellow Vests, Pessimistic Beliefs, and Carbon Tax Aversion"
+#     by Thomas Douenne & Adrien Fabre, under licence GNU Affero Public Licence
+# All files can be found on github: https://github.com/bixiou/yellow_vests_aej_ep
+#     in particular, file to prepare the dataset (preparation.R), to load the packages and functions (packages_functions.R),
+#     R environment with all the data prepared (.RData) and python files for complementary computations
+
+source("packages_functions.R")
+# load("after_papier.RData") # This loads the .RData generated after executing preparation.R and papier.R, so that one can run any line of this file almost independently (sometimes variables like taxe_efficace.hat or non_perdant should be redefined using the nearest above line that defines it though)
+load("after_preparation.RData") # This loads the .RData generated after executing preparation.R: it contains the dataframe (s) but lacks the definition of some objects (such as variables_reg_self_interest)
+
+##### 1 Introduction #####
+decrit(s$taxe_approbation, miss=T, weights = s$weight)
+
+
+##### 2 Context, survey, and data #####
+## 2.1 Context of the study
+decrit(s$gilets_jaunes >= 0, numbers=T, miss=T, weights=s$weight)
+decrit(s$gilets_jaunes[s$centre!=''] >= 0, numbers=T, miss=T, weights=s$weight[s$centre!=''])
+
+
+## 2.2 Our survey
+
+# 2.2.1 
+median(s$duree/60)
+
+# 2.2.2 Table 2.1: Proportion of respondents per target of the payment
+decrit(s$cible) # Shows distribution across the 4 targeted groups (20/30/40/50)
+
+# Extract actual proportions of respondents from survey data
+# This comes from the variable s$cible created in preparation.R (in the convert_s function)
+prop_respondents <- as.numeric(prop.table(table(s$cible))[c("20", "30", "40", "50")])
+
+# Income thresholds (€/month) - from preparation.R in convert_s() function
+# These determine eligibility: s$traite_cible <<- (s$cible==20)*(s$revenu<780) + ...
+income_thresholds <- c(780, 1140, 1430, 1670)
+
+# Payment amounts (€/year per adult) - from preparation.R in convert_s() function
+# s$versement_cible <<- ... * ((s$cible==20)*550 + (s$cible==30)*360 + ...)
+payment_amounts <- c(550, 360, 270, 220)
+
+# Expected proportions if survey were perfectly representative of French population
+# Calculated from ERFS 2014 data (preparation.R, in commented section near top of file):
+# expected_target_proportions <- share_70_ / 4 + c('20' = share__20 + share_20_30/2, 
+#                                                   '30' = share_20_30/2 + share_30_40/2, 
+#                                                   '40' = share_30_40/2 + share_40_50/2, 
+#                                                   '50' = share_40_50/2 + share_50_70)
+# Result was: round(expected_target_proportions, 3) = .349, .156, .156, .339
+# These are hardcoded because ERFS 2014 is restricted-access data not in replication package
+expected_proportions <- c(.349, .156, .156, .339)
+
+# Create the table matching the paper's format
+table_2_1 <- data.frame(
+  `Targeted percentiles` = c("Income threshold (€/month)", 
+                             "Payment to recipients (€/year)", 
+                             "Proportion of respondents",
+                             "Expected proportion of respondents"),
+  `< 20` = c(income_thresholds[1], 
+             payment_amounts[1], 
+             round(prop_respondents[1], 3),
+             expected_proportions[1]),
+  `< 30` = c(income_thresholds[2], 
+             payment_amounts[2],
+             round(prop_respondents[2], 3),
+             expected_proportions[2]),
+  `< 40` = c(income_thresholds[3], 
+             payment_amounts[3],
+             round(prop_respondents[3], 3),
+             expected_proportions[3]),
+  `< 50` = c(income_thresholds[4], 
+             payment_amounts[4],
+             round(prop_respondents[4], 3),
+             expected_proportions[4]),
+  check.names = FALSE  # Preserves column names with special characters like "<"
+)
+
+# Format numeric columns to match paper's presentation
+# Rows 1-2 (income thresholds, payments): integers with no decimals
+table_2_1[1, 2:5] <- format(as.numeric(table_2_1[1, 2:5]), nsmall = 0, big.mark = "")
+table_2_1[2, 2:5] <- format(as.numeric(table_2_1[2, 2:5]), nsmall = 0, big.mark = "")
+# Rows 3-4 (proportions): 3 decimal places
+table_2_1[3, 2:5] <- format(round(as.numeric(table_2_1[3, 2:5]), 3), nsmall = 3)
+table_2_1[4, 2:5] <- format(round(as.numeric(table_2_1[4, 2:5]), 3), nsmall = 3)
+
+# Print formatted table
+library(knitr)
+kable(table_2_1, 
+      caption = "Table 2.1: Characteristic of the targeted reform by the payment target.",
+      align = c('l', 'c', 'c', 'c', 'c'),
+      format = "simple")
+
+## 2.3  Official households surveys
+# See README
+# Matching BdF/ENTD : cf. repository Github openfisca_france_indirect_taxation/build_survey_data/matching_bdf_entd : all files
+# Data preparation: cf. prepare_dataset.py
+# Computation of net gains: cf. define_tax_incidence_data.py and gain_losses_data.py
+
+
+##### 3 Pessimistic beliefs #####
+
+## 3.1 Self-interest
+
+# Objective winning category: cf. consistency_belief_losses.py for weighted results reported in comments
+decrit(objective_gains$all > 0, weights = objective_gains$weight) # 0.703
+decrit(objective_gains$transport > 0, weights = objective_gains$weight) # 0.736
+decrit(objective_gains$housing > 0, weights = objective_gains$weight) # 0.6749
+
+# Subjective winning category
+decrit(s$gagnant_categorie, weights = s$weight) # 14.0% think they win (21.7% unaffected)
+decrit(s$gagnant_fuel_categorie, weights = s$weight) # 15.5% think they win (21.8% unaffected)
+decrit(s$gagnant_chauffage_categorie, weights = s$weight) # 17.0% think they win (30.0% unaffected)
+
+# Over-estimation of policy costs 
+# Objective net gains
+wtd.mean(objective_gains$transport, weights = objective_gains$weight) # mean +18
+wtd.mean(objective_gains$housing, weights = objective_gains$weight) # +6
+wtd.mean(objective_gains$all, weights = objective_gains$weight) # +24
+
+# Subjective net gains
+decrit(s$gain_fuel, weights = s$weight) # mean -61 
+decrit(s$gain_chauffage, weights = s$weight) # -43
+decrit(s$gain, weights = s$weight) # -89 
+decrit(as.numeric(s$gain) - s$simule_gain, weights = s$weight) # mean -126, median -116
+decrit(s$simule_gain > s$gain, weights = s$weight) # 89%
+decrit(s$simule_gain_inelastique - s$gain > 0, weights = s$weight) # 77%
+
+# Figure 3.1: CDF of subjective vs. objective gain (including in the inelastic case)
+
+# NOTE: was getting errors here, so changed removed all + grid() syntax and changed to grid() on separate lines after each plot() call
+
+mar_old <- par()$mar
+cex_old <- par()$cex
+par(mar = c(3.4, 3.4, 1.1, 0.1), cex=1.5)
+
+# (a) transport
+cdf_transport <- Ecdf(objective_gains$transport)
+cdf_transport_inelastic <- Ecdf(objective_gains_inelastic$transport)
+plot(Ecdf(s$gain_fuel), type="s", lwd=2, col="orange", main="", ylab="", xlab="")
+grid()
+lines(cdf_transport$x, cdf_transport$y, lwd=2, col="darkblue")
+lines(cdf_transport_inelastic$x, cdf_transport_inelastic$y, lwd=2, lty=2, col="darkblue")
+title(ylab=expression("Proportion "<=" x"), xlab="Gain (in €/year per c.u.)", line=2.3)
+abline(v = c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), lty=3, col=rgb(1,165/255,0,1))
+axis(3, at=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), tck=0.0, lwd=0, lwd.ticks = 0, padj=1.5, col.axis="orange", cex.axis=0.9)
+
+# (b) housing
+cdf_housing <- Ecdf(objective_gains$housing)
+cdf_housing_inelastic <- Ecdf(objective_gains_inelastic$housing)
+plot(Ecdf(s$gain_chauffage), type="s", lwd=2, col="orange", xlim=c(-250, 70), main="", ylab="", xlab="")
+grid()
+lines(cdf_housing$x, cdf_housing$y, lwd=2, col="darkblue")
+lines(cdf_housing_inelastic$x, cdf_housing_inelastic$y, lwd=2, lty=2, col="darkblue")
+title(ylab=expression("Proportion "<=" x"), xlab="Gain (in €/year per c.u.)", line=2.3)
+abline(v=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), lty=3, col="orange")
+axis(3, at=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), tck=0.0, lwd=0, lwd.ticks = 0, padj=1.5, col.axis="orange", cex.axis=0.9)
+
+# (c) both combined 
+cdf_all <- Ecdf(objective_gains$all)
+cdf_all_inelastic <- Ecdf(objective_gains_inelastic$all)
+plot(Ecdf(s$gain), type="s", lwd=2, col="orange", xlim=c(-400, 150), main="", ylab="", xlab="")
+grid()
+lines(cdf_all$x, cdf_all$y, lwd=2, col="darkblue")
+lines(cdf_all_inelastic$x, cdf_all_inelastic$y, lwd=2, lty=2, col="darkblue")
+title(ylab=expression("Proportion "<=" x"), xlab="Gain (in €/year per c.u.)", line=2.3)
+abline(v=c(-280, -190, -120, -70, -30, 0, 20, 40, 60, 80), lty=3, col="orange")
+axis(3, at=c(-280, -190, -120, -70, -30, 0, 20, 40, 60, 80), tck=0.0, lwd=0, lwd.ticks = 0, padj=1.5, col.axis="orange", cex.axis=0.9)
+
+# Optional: Add legend
+# legend("topleft", col=c("orange", "darkblue", "darkblue"), cex = 0.85, lty = c(1,1,2), lwd=2, 
+#        legend = c("Subjective", "Objective", "Objective inelastic"))
+
+# Restore graphical parameters
+par(mar = mar_old, cex = cex_old)
+
+# Comparison of prediction errors
+mean(abs(fit$predicted_gain - fit$gain) > 110) # 5%
+wtd.mean(abs(s$simule_gain - s$gain) > 110, weights = s$weight) # 55%
+
+# Table 3.1: Heterogeneity in bias
+# NOTE: Gilets_jaunes NA issue resolved in preparation file (see comments there)
+variables_demo_bias <- variables_demo 
+variables_demo_bias <- variables_demo_bias[!(variables_demo_bias %in% c("sexe", "age_50_64", "age_65_plus", "taille_agglo"))]
+
+formula_bias <- as.formula(paste("abs(simule_gain - gain) > 110 ~ (sexe=='Féminin') + as.factor(taille_agglo) + (Diplome>=5) + revenu + ecologiste + Gauche_droite + 
+                                 uc + Gilets_jaunes + ", paste(variables_demo_bias, collapse=' + ')))
+reg_bias <- lm(formula_bias, data=s, weights=s$weight)
+summary(reg_bias) # R^2: 0.06 (half due to Yellow Vests)
+logit_bias <- glm(formula_bias, family = binomial(link='logit'), data=s)
+summary(logit_bias)
+logit_bias_margins <- logitmfx(formula_bias, s, atmean=FALSE)$mfxest
+logit_bias_margins
+
+# CHANGED: with newer memisc, taxe_approbation is a character.item where "NSP" is stored
+# as a memisc missing value (*NSP+) rather than a standard factor level. as.character() 
+# returns NA for these rows, dropping 567 respondents and giving n=2,435 instead of 3,002.
+# format() correctly retrieves the memisc label as "*NSP", preserving all 3,002 respondents.
+# Level order is c("Non", "*NSP", "Oui") to match the original memisc ordering, so that
+# the covariate.labels order ("PNR" then "Approves") remains correct as in the original code.
+# ORIGINAL: formula used taxe_approbation directly as a memisc item, worked in v0.99.22
+s$taxe_approbation_factor <- factor(trimws(format(s$taxe_approbation)), 
+                                    levels = c("Non", "*NSP", "Oui"))
+
+formula_bias_bis <- as.formula(paste("abs(simule_gain - gain) > 110 ~ taxe_approbation_factor + (sexe=='Féminin') + as.factor(taille_agglo) + (Diplome>=5) + revenu + 
+                                     ecologiste + Gauche_droite + uc + Gilets_jaunes + ", paste(variables_demo_bias, collapse=' + ')))
+
+# ORIGINAL: reg_bias_bis <- lm(formula_bias_bis, data=s, weights=s$weight)
+reg_bias_bis <- lm(formula_bias_bis, data=s, weights=s$weight)
+summary(reg_bias_bis)
+
+# CHANGED: keep and order updated to reference taxe_approbation_factor instead of taxe_approbation
+# ORIGINAL: keep = c("taxe_approbation", ...), order = c("taxe_approbation", ...)
+Table_heterogenous_bias <- stargazer(reg_bias, logit_bias, reg_bias_bis, out = "../tables/bias.tex",
+                                     title="Determinants of bias in subjective gains", model.names = T, model.numbers = FALSE,
+                                     covariate.labels = c("Initial tax: PNR (I don't know)", "Initial tax: Approves",
+                                                          "Yellow Vests: PNR","Yellow Vests: understands","Yellow Vests: supports", "Yellow Vests: is part",
+                                                          "Ecologist", "Left-right: Indeterminate", "Left-right: Left", "Left-right: Center", "Left-right: Right", "Left-right: Extreme-right"),
+                                     dep.var.labels = c("Large bias ($\\left|\\widehat{\\gamma}-g\\right| > 110$)"), dep.var.caption = "", header = FALSE,
+                                     keep = c("taxe_approbation_factor", "Gilets_jaunes", "Gauche_droite", "ecologiste"),
+                                     order = c("taxe_approbation_factor", "Gilets_jaunes", "ecologiste", "Gauche_droite"),
+                                     omit.table.layout = 'n', star.cutoffs = NA,
+                                     coef = list(NULL, logit_bias_margins[,1], NULL),
+                                     se = list(NULL, logit_bias_margins[,2], NULL),
+                                     add.lines = list(c("Controls: Socio-demo, political leaning", "\\checkmark", "\\checkmark", "\\checkmark")),
+                                     no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE, omit.stat=c("adj.rsq", "f", "ser", "ll", "aic"), label="tab:bias")
+# write_clip(gsub('\\end{table}', ' } {\\footnotesize \\parbox[t]{12cm}{\\linespread{1.2}\\selectfont \\textsc{Note:}  Standard errors are reported in parentheses. For logit, average marginal effects are reported and not coefficients. Omitted variables are \\textit{Yellow Vests: opposes}; \\textit{Left-right: Extreme-left}. The list of controls can be found in Appendix \\ref{set_controls}. A large bias is defined as a difference between subjective ($g$) and objectively estimated ($\\hat{\\gamma})$ net gain larger than 110\\euro{}/year per c.u. }}  \\end{table} ',
+#                 gsub('\\begin{tabular}{@', '\\makebox[\\textwidth][c]{ \\begin{tabular}{@',
+#                 Table_heterogenous_bias, fixed=TRUE), fixed=TRUE), collapse=' ')
+
+# False discovery rate at 5%
+pvalues_reg_bias <- summary(reg_bias)$coefficients[2:length(summary(reg_bias)$coefficients[,4]),4]
+for (v in c("Gilets_jaunes", "as.factor(taille_agglo)", "Gauche_droite", "statut_emploi", "csp", "region", "age", "actualite")) {
+  nullhyp <- names(reg_bias$coefficients)[which(grepl(v, names(reg_bias$coefficients), fixed = T))]
+  pvalues_reg_bias <- pvalues_reg_bias[!(names(pvalues_reg_bias) %in% nullhyp)]
+  pvalues_reg_bias[v] <- linearHypothesis(reg_bias, nullhyp)$`Pr(>F)`[2]
+}
+nullhyp <- c('nb_adultes', 'nb_14_et_plus', 'uc')
+pvalues_reg_bias <- pvalues_reg_bias[!(names(pvalues_reg_bias) %in% nullhyp)]
+pvalues_reg_bias['composition_menage'] <- linearHypothesis(reg_bias, nullhyp)$`Pr(>F)`[2]
+nullhyp <- c('revenu', 'rev_tot', 'niveau_vie')
+pvalues_reg_bias <- pvalues_reg_bias[!(names(pvalues_reg_bias) %in% nullhyp)]
+pvalues_reg_bias['revenus'] <- linearHypothesis(reg_bias, nullhyp)$`Pr(>F)`[2]
+sort(p.adjust(pvalues_reg_bias, method = 'BH'), decreasing=T)
+
+stargazer(reg_bias, logit_bias, reg_bias_bis, type = "text",
+          covariate.labels = c("Initial tax: PNR (I don't know)", "Initial tax: Approves",
+                               "Yellow Vests: PNR","Yellow Vests: understands","Yellow Vests: supports", "Yellow Vests: is part",
+                               "Ecologist", "Left-right: Indeterminate", "Left-right: Left", "Left-right: Center", "Left-right: Right", "Left-right: Extreme-right"),
+          keep = c("taxe_approbation_factor", "Gilets_jaunes", "Gauche_droite", "ecologiste"),
+          order = c("taxe_approbation_factor", "Gilets_jaunes", "ecologiste", "Gauche_droite"),
+          coef = list(NULL, logit_bias_margins[,1], NULL),
+          se = list(NULL, logit_bias_margins[,2], NULL))
