@@ -81,12 +81,20 @@ table_2_1[2, 2:5] <- format(as.numeric(table_2_1[2, 2:5]), nsmall = 0, big.mark 
 table_2_1[3, 2:5] <- format(round(as.numeric(table_2_1[3, 2:5]), 3), nsmall = 3)
 table_2_1[4, 2:5] <- format(round(as.numeric(table_2_1[4, 2:5]), 3), nsmall = 3)
 
-# Print formatted table
-library(knitr)
-kable(table_2_1, 
-      caption = "Table 2.1: Characteristic of the targeted reform by the payment target.",
-      align = c('l', 'c', 'c', 'c', 'c'),
-      format = "simple")
+colnames(table_2_1) <- c("Targeted percentiles", 
+                         "$\\leq$ 20", "$\\leq$ 30", 
+                         "$\\leq$ 40", "$\\leq$ 50")
+
+print(xtable(table_2_1, 
+             caption = "Characteristic of the targeted reform by the payment target.",
+             label = "tab:table_2_1",
+             align = c("l", "l", "r", "r", "r", "r")),
+      include.rownames = FALSE,
+      caption.placement = "top",
+      booktabs = TRUE,
+      table.placement = "H",
+      sanitize.colnames.function = identity,
+      file = "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_2_1.tex")
 
 ## 2.3  Official households surveys
 # See README
@@ -131,38 +139,47 @@ mar_old <- par()$mar
 cex_old <- par()$cex
 par(mar = c(3.4, 3.4, 1.1, 0.1), cex=1.5)
 
-# (a) transport
-cdf_transport <- Ecdf(objective_gains$transport)
-cdf_transport_inelastic <- Ecdf(objective_gains_inelastic$transport)
-plot(Ecdf(s$gain_fuel), type="s", lwd=2, col="orange", main="", ylab="", xlab="")
+# (a) Transport fuels
+png("/Users/elliewalters/documents/PoliticalEconomy/Project/figures/figure_3_1a.png", width=800, height=800, res=120)
+par(mar = c(4.5, 3.4, 2.5, 0.1), cex=1.5)
+plot(Ecdf(s$gain_fuel), type="s", lwd=2, col="orange", 
+     xlim=c(-250, 70), main="", ylab="", xlab="")
 grid()
 lines(cdf_transport$x, cdf_transport$y, lwd=2, col="darkblue")
 lines(cdf_transport_inelastic$x, cdf_transport_inelastic$y, lwd=2, lty=2, col="darkblue")
 title(ylab=expression("Proportion "<=" x"), xlab="Gain (in €/year per c.u.)", line=2.3)
 abline(v = c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), lty=3, col=rgb(1,165/255,0,1))
-axis(3, at=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), tck=0.0, lwd=0, lwd.ticks = 0, padj=1.5, col.axis="orange", cex.axis=0.9)
+axis(3, at=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), tck=0.0, lwd=0, lwd.ticks=0, padj=1.5, col.axis="orange", cex.axis=0.9)
+mtext("(a) Transport fuels", side=1, line=3.5, cex=1.7)
+dev.off()
 
-# (b) housing
-cdf_housing <- Ecdf(objective_gains$housing)
-cdf_housing_inelastic <- Ecdf(objective_gains_inelastic$housing)
-plot(Ecdf(s$gain_chauffage), type="s", lwd=2, col="orange", xlim=c(-250, 70), main="", ylab="", xlab="")
+# (b) Housing energy
+png("/Users/elliewalters/documents/PoliticalEconomy/Project/figures/figure_3_1b.png", width=800, height=800, res=120)
+par(mar = c(4.5, 3.4, 2.5, 0.1), cex=1.5)
+plot(Ecdf(s$gain_chauffage), type="s", lwd=2, col="orange", 
+     xlim=c(-250, 70), main="", ylab="", xlab="")
 grid()
 lines(cdf_housing$x, cdf_housing$y, lwd=2, col="darkblue")
 lines(cdf_housing_inelastic$x, cdf_housing_inelastic$y, lwd=2, lty=2, col="darkblue")
 title(ylab=expression("Proportion "<=" x"), xlab="Gain (in €/year per c.u.)", line=2.3)
 abline(v=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), lty=3, col="orange")
-axis(3, at=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), tck=0.0, lwd=0, lwd.ticks = 0, padj=1.5, col.axis="orange", cex.axis=0.9)
+axis(3, at=c(-190, -110, -70, -40, -15, 0, 10, 20, 30, 40), tck=0.0, lwd=0, lwd.ticks=0, padj=1.5, col.axis="orange", cex.axis=0.9)
+mtext("(b) Housing energy", side=1, line=3.5, cex=1.7)
+dev.off()
 
-# (c) both combined 
-cdf_all <- Ecdf(objective_gains$all)
-cdf_all_inelastic <- Ecdf(objective_gains_inelastic$all)
-plot(Ecdf(s$gain), type="s", lwd=2, col="orange", xlim=c(-400, 150), main="", ylab="", xlab="")
+# (c) Both
+png("/Users/elliewalters/documents/PoliticalEconomy/Project/figures/figure_3_1c.png", width=800, height=800, res=120)
+par(mar = c(4.5, 3.4, 2.5, 0.1), cex=1.5)
+plot(Ecdf(s$gain), type="s", lwd=2, col="orange", 
+     xlim=c(-400, 150), main="", ylab="", xlab="")
 grid()
 lines(cdf_all$x, cdf_all$y, lwd=2, col="darkblue")
 lines(cdf_all_inelastic$x, cdf_all_inelastic$y, lwd=2, lty=2, col="darkblue")
 title(ylab=expression("Proportion "<=" x"), xlab="Gain (in €/year per c.u.)", line=2.3)
 abline(v=c(-280, -190, -120, -70, -30, 0, 20, 40, 60, 80), lty=3, col="orange")
-axis(3, at=c(-280, -190, -120, -70, -30, 0, 20, 40, 60, 80), tck=0.0, lwd=0, lwd.ticks = 0, padj=1.5, col.axis="orange", cex.axis=0.9)
+axis(3, at=c(-280, -190, -120, -70, -30, 0, 20, 40, 60, 80), tck=0.0, lwd=0, lwd.ticks=0, padj=1.5, col.axis="orange", cex.axis=0.9)
+mtext("(c) Both", side=1, line=3.5, cex=1.7)
+dev.off()
 
 # Optional: Add legend
 # legend("topleft", col=c("orange", "darkblue", "darkblue"), cex = 0.85, lty = c(1,1,2), lwd=2, 
@@ -179,6 +196,12 @@ wtd.mean(abs(s$simule_gain - s$gain) > 110, weights = s$weight) # 55%
 # NOTE: Gilets_jaunes NA issue resolved in preparation file (see comments there)
 
 package("car")
+
+# CHANGED: explicitly set factor level order to match original paper
+# ORIGINAL: relied on memisc item ordering which put Indeterminate last
+s$Gauche_droite <- factor(as.character(s$Gauche_droite), 
+                          levels = c("Extreme-left", "Left", "Center", 
+                                     "Right", "Extreme-right", "Indeterminate"))
 
 variables_demo_bias <- variables_demo 
 variables_demo_bias <- variables_demo_bias[!(variables_demo_bias %in% c("sexe", "age_50_64", "age_65_plus", "taille_agglo"))]
@@ -206,11 +229,11 @@ summary(reg_bias_bis)
 
 # CHANGED: taxe_approbation_factor replaces taxe_approbation; keep.stat replaces omit.stat
 # ORIGINAL: keep = c("taxe_approbation", ...), order = c("taxe_approbation", ...), omit.stat=c("adj.rsq","f","ser","ll","aic")
-Table_heterogenous_bias <- stargazer(reg_bias, logit_bias, reg_bias_bis, out = "../tables/bias.tex",
+Table_heterogenous_bias <- stargazer(reg_bias, logit_bias, reg_bias_bis, out = "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/bias.tex",
                                      title="Determinants of bias in subjective gains", model.names = T, model.numbers = FALSE,
                                      covariate.labels = c("Initial tax: PNR (I don't know)", "Initial tax: Approves",
                                                           "Yellow Vests: PNR","Yellow Vests: understands","Yellow Vests: supports", "Yellow Vests: is part",
-                                                          "Ecologist", "Left-right: Indeterminate", "Left-right: Left", "Left-right: Center", "Left-right: Right", "Left-right: Extreme-right"),
+                                                          "Ecologist", "Left-right: Left", "Left-right: Center", "Left-right: Right", "Left-right: Extreme-right", "Left-right: Indeterminate"),
                                      dep.var.labels = c("Large bias ($\\left|\\widehat{\\gamma}-g\\right| > 110$)"), dep.var.caption = "", header = FALSE,
                                      keep = c("taxe_approbation_factor", "Gilets_jaunes", "Gauche_droite", "ecologiste"),
                                      order = c("taxe_approbation_factor", "Gilets_jaunes", "ecologiste", "Gauche_droite"),
@@ -240,7 +263,7 @@ sort(p.adjust(pvalues_reg_bias, method = 'BH'), decreasing=T)
 stargazer(reg_bias, logit_bias, reg_bias_bis, type = "text",
           covariate.labels = c("Initial tax: PNR (I don't know)", "Initial tax: Approves",
                                "Yellow Vests: PNR","Yellow Vests: understands","Yellow Vests: supports", "Yellow Vests: is part",
-                               "Ecologist", "Left-right: Indeterminate", "Left-right: Left", "Left-right: Center", "Left-right: Right", "Left-right: Extreme-right"),
+                               "Ecologist", "Left-right: Left", "Left-right: Center", "Left-right: Right", "Left-right: Extreme-right", "Left-right: Indeterminate"),
           keep = c("taxe_approbation_factor", "Gilets_jaunes", "Gauche_droite", "ecologiste"),
           order = c("taxe_approbation_factor", "Gilets_jaunes", "ecologiste", "Gauche_droite"),
           coef = list(NULL, logit_bias_margins[,1], NULL),
@@ -325,11 +348,30 @@ table_4_1 <- data.frame(
   check.names = FALSE
 )
 
-# Print to console
-library(knitr)
-kable(table_4_1, 
-      caption = "Table 4.1: Share of respondents with new beliefs aligned with feedback.",
-      align = c('l','c','c')) 
+library(kableExtra)
+
+# Fix row labels
+table_4_1$` ` <- gsub("g0 > 0", "$g^0 > 0$", table_4_1$` `)
+table_4_1$` ` <- gsub("g0 = 0", "$g^0 = 0$", table_4_1$` `)
+table_4_1$` ` <- gsub("g0 < 0", "$g^0 < 0$", table_4_1$` `)
+table_4_1$` ` <- gsub("≠", "$\\\\neq$", table_4_1$` `)
+
+# Fix column names
+colnames(table_4_1) <- c(" ", 
+                         "win ($\\hat{\\Gamma}=1$) (75.8\\%)", 
+                         "lose ($\\hat{\\Gamma}=0$) (24.2\\%)")
+
+kable(table_4_1,
+      format = "latex",
+      caption = "Share of respondents with new beliefs aligned with feedback.",
+      label = "table_4_1",
+      align = c('l','c','c'),
+      booktabs = TRUE,
+      escape = FALSE) %>%
+  add_header_above(c(" " = 1, "Feedback" = 2), escape = FALSE) %>%
+  add_header_above(c(" " = 1, "Aligned with feedback: $G^F = \\widehat{\\Gamma}$" = 2), escape = FALSE) %>%
+  kable_styling(latex_options = c("hold_position")) %>%
+  save_kable(file = "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_4_1.tex")
 
 # Now, onto Table 4.2
        
@@ -450,16 +492,20 @@ table_effect_feedback <- stargazer(reg_effect_feedback_1, reg_effect_feedback_2,
                                                     c("Controls: initial win/lose category ($G$)", "", "", " \\checkmark", ""),
                                                     c("Sub-sample", "$\\left| \\widehat{\\gamma}\\right|<50$", "", "$\\left| \\widehat{\\gamma}\\right|<50$", "$\\left| \\widehat{\\gamma}\\right|<50$")),
                                    no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE,
-                                   keep.stat = c("n", "rsq"),  # CHANGED: replaces omit.stat=c("adj.rsq","f","ser")
+                                   keep.stat = c("n", "rsq"),
                                    label="tab:effect_feedback")
 
-stargazer(reg_effect_feedback_1, reg_effect_feedback_2, reg_effect_feedback_3, reg_effect_feedback_4,
-          type = "text",
-          covariate.labels = c("Predicted winner", "Initial tax Acceptance", "Yellow Vests supporter", 
-                               "Gamma x A0", "Gamma x Yellow Vests", "Gamma x G"),
-          keep = c("^simule_gagnant", "acceptance", "gj", "_gagnant"),
-          order = c("^simule_gagnant1$", "^tax_acceptance", "^gj", "tax_acc", "gj"))
-       
+# CHANGED: fix multicolumn header only, source handled in LaTeX
+table_effect_feedback_fixed <- table_effect_feedback
+
+table_effect_feedback_fixed <- gsub(
+  "\\multicolumn{4}{c}{Believes does not lose}",
+  "\\multicolumn{3}{c}{Believes does not lose} & \\multicolumn{1}{c}{Believes wins}",
+  table_effect_feedback_fixed, fixed = TRUE
+)
+
+writeLines(table_effect_feedback_fixed, "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_4_2.tex")
+
 ##### 5 How beliefs determine attitudes #####
 ## 5.1 Self-interest
 # Identification challenge
@@ -519,12 +565,12 @@ iv_si2 <- summary(ivreg(as.formula(paste("taxe_cible_approbation!='Non' ~ ", pas
 iv_si2 # used for effective F-Stat
 
 # (3) Simple OLS: 44 p.p. ***
-formula_ols_si3  <- as.formula(paste("taxe_cible_approbation!='Non' ~ cible + I(taxe_approbation=='NSP') + ", paste(variables_reg_self_interest, collapse = ' + '), " + non_perdant + tax_acceptance")) # 
+formula_ols_si3  <- as.formula(paste("taxe_cible_approbation!='Non' ~ cible + I(taxe_approbation=='NSP') + ", paste(variables_reg_self_interest, collapse = ' + '), " + non_perdant + tax_acceptance"))
 s$non_perdant <- as.numeric(s$gagnant_cible_categorie!='Perdant')
 ols_si3 <- lm(formula_ols_si3, data=s, weights = s$weight)
 summary(ols_si3)
 
-# (4) Feedback ,restricted to |simule_gain| < 50: 64 p.p. ***
+# (4) Feedback, restricted to |simule_gain| < 50: 64 p.p. ***
 formula_tsls1_si4 <- as.formula(paste("gagnant_feedback_categorie!='Perdant' ~ simule_gagnant + tax_acceptance + (taxe_approbation=='NSP') + ", 
                                       paste(variables_reg_self_interest, collapse = ' + ')))
 tsls1_si4 <- lm(formula_tsls1_si4, data=s, subset=variante_taxe_info=='f' & abs(simule_gain) < 50, weights = s$weight, na.action='na.exclude')
@@ -536,31 +582,41 @@ tsls2_si4 <- lm(formula_tsls2_si4, data=s, subset=variante_taxe_info=='f' & abs(
 summary(tsls2_si4)
 
 iv_si4 <- summary(ivreg(as.formula(paste("taxe_feedback_approbation!='Non' ~ tax_acceptance + I(taxe_approbation=='NSP') + ", paste(variables_reg_self_interest, collapse = ' + '),
-      " + (gagnant_feedback_categorie!='Perdant') | . - (gagnant_feedback_categorie!='Perdant') + simule_gagnant")), data = s, 
-      subset=variante_taxe_info=='f' & abs(simule_gain) < 50, weights = s$weight), diagnostics = TRUE)
-
+                                         " + (gagnant_feedback_categorie!='Perdant') | . - (gagnant_feedback_categorie!='Perdant') + simule_gagnant")), data = s, 
+                        subset=variante_taxe_info=='f' & abs(simule_gain) < 50, weights = s$weight), diagnostics = TRUE)
 
 f_stats_si <- sprintf("%.1f", round(c(iv_si1$diagnostics[1,3], iv_si2$diagnostics[1,3], iv_si4$diagnostics[1,3]), 1))
 
-# Table 5.1: first-stage SI 
+# Table 5.1: first-stage SI
 Table_si1 <- stargazer(tsls1_si1, tsls1_si2, tsls1_si4, 
-                    title="First stage regressions results for self-interest", #omit.table.layout = 'n', star.cutoffs = NA,
-                    covariate.labels = c("Transfer to respondent ($T_1$)", "Transfer to spouse ($T_2$)",
-                                         "$T_1 \\times T_2$", "Simulated winner ($\\widehat{\\Gamma}$)", "Initial tax Acceptance ($A^0$)"),
-                    dep.var.labels = c("Targeted Dividend ($G^T$)", "After feedback ($G^F$)"), dep.var.caption = "Believes does not lose", header = FALSE,
-                    column.labels = c("(1)", "(2)", "(4)"), model.numbers = FALSE,
-                    keep = c("traite", "simule_gagnant", "acceptance"), order = c("traite", "simule_gagnant", "acceptance"),
-                    add.lines = list(c("Controls: Incomes (piecewise continuous)", " \\checkmark", " \\checkmark", "\\checkmark"),
-                                       c("\\quad estimated gains, socio-demo, other motives ", "", "", ""),
-                                  # c("Controls: Estimated gain", "", "", " \\checkmark ", " \\checkmark", " \\checkmark"),
-                                  c("Controls: Policy assigned", " \\checkmark", " \\checkmark", " "),
-                                  # c("Controls: Socio-demo, other motives", "", "", " \\checkmark", " ", " \\checkmark"),
-                                  c("Sub-sample", "[p10; p60]", "", "$\\left| \\widehat{\\gamma}\\right|<50$"),
-                                  c("Effective F-Statistic", f_stats_si)),
-                    no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE, omit.stat=c("adj.rsq", "f", "ser"), label="first_stage_private_benefits")
-cat(Table_si1, sep = '\n', file = "../tables/first_stage_private_benefits.tex")
-# write_clip(gsub('\\end{table}', '} {\\footnotesize \\parbox[t]{\\textwidth}{\\linespread{1.2}\\selectfont \\textsc{Note:} In (1,2), the random eligibility to the dividend (conditionally on income) is used as source of exogenous variation in the belief. In (4), the discontinuity in the win/lose feedback when the net gain switches from negative to positive is used. Column numbers correspond to second stage results, Table \\vref{results_private_benefits}.}} \\end{table}', gsub('\\begin{tabular}{@', '\\makebox[\\textwidth][c]{ \\begin{tabular}{@', 
-#                                                        Table_si1, fixed=TRUE), fixed=TRUE), collapse=' ')
+                       title="First stage regressions results for self-interest",
+                       star.cutoffs = NA, omit.table.layout = 'n',
+                       covariate.labels = c("Transfer to respondent ($T_1$)", "Transfer to spouse ($T_2$)",
+                                            "$T_1 \\times T_2$", "Simulated winner ($\\widehat{\\Gamma}$)", "Initial tax Acceptance ($A^0$)"),
+                       dep.var.labels = c("Targeted Dividend ($G^T$)", "After feedback ($G^F$)"), dep.var.caption = "Believes does not lose", header = FALSE,
+                       column.labels = c("(1)", "(2)", "(4)"), model.numbers = FALSE,
+                       keep = c("traite", "simule_gagnant", "acceptance"), order = c("traite", "simule_gagnant", "acceptance"),
+                       add.lines = list(c("Controls: Incomes (piecewise continuous)", " \\checkmark", " \\checkmark", "\\checkmark"),
+                                        c("\\quad estimated gains, socio-demo, other motives ", "", "", ""),
+                                        c("Controls: Policy assigned", " \\checkmark", " \\checkmark", " "),
+                                        c("Sub-sample", "[p10; p60]", "", "$\\left| \\widehat{\\gamma}\\right|<50$"),
+                                        c("Effective F-Statistic", f_stats_si)),
+                       no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE,
+                       keep.stat = c("n", "rsq"),
+                       label="first_stage_private_benefits")
+
+# CHANGED: fix dep.var header so column (4) gets its own "After feedback" label
+# and save to full path; source handled in LaTeX
+# ORIGINAL: cat(Table_si1, sep = '\n', file = "../tables/first_stage_private_benefits.tex")
+Table_si1_fixed <- Table_si1
+
+Table_si1_fixed <- gsub(
+  "\\multicolumn{3}{c}{Targeted Dividend ($G^T$)}",
+  "\\multicolumn{2}{c}{Targeted Dividend ($G^T$)} & \\multicolumn{1}{c}{After feedback ($G^F$)}",
+  Table_si1_fixed, fixed = TRUE
+)
+
+writeLines(Table_si1_fixed, "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_5_1.tex")
 
 stargazer(tsls1_si1, tsls1_si2, tsls1_si4,
           type = "text",
@@ -575,22 +631,23 @@ stargazer(tsls1_si1, tsls1_si2, tsls1_si4,
 
 # Table 5.2: second-stage SI 
 Table_si2 <- stargazer(tsls2_si1, tsls2_si2, ols_si3, tsls2_si4, 
-                    title="Effect of self-interest on acceptance", column.labels = c("\\textit{IV: random target/eligibility}", "$OLS$", "\\textit{IV: discontinuity in feedback}"), column.separate = c(2,1,1),
-                    dep.var.labels = c("Targeted Dividend ($A^T$)", "After Feedback ($A^F$)"), dep.var.caption = "Acceptance (``Yes'' or ``Don't know'' to policy support)", header = FALSE,
-                    covariate.labels = c("Believes does not lose ($G$)", "Initial tax Acceptance ($A^0$)", "",  "Environmentally effective: ``Yes''"),
-                    keep = c("non_perdant", "tax_acceptance"), order = c("non_perdant", "tax_acceptance"), omit.table.layout = 'n', star.cutoffs = NA, 
-                    add.lines = list(
-                      # "Method: 2SLS & \\checkmark & \\checkmark &  & \\checkmark",
-                      c("Controls: Incomes (piecewise continuous)", "\\checkmark ", "\\checkmark  ", "\\checkmark ", "\\checkmark"), 
-                      c("\\quad estimated gains, socio-demo, other motives ", "", "", "", ""),
-                      # c("Controls: Estimated gain ", "\\checkmark", "", "\\checkmark", "\\checkmark"),
-                      c("Controls: Policy assigned", "\\checkmark ", "\\checkmark ", "\\checkmark  ", ""),
-                      c("Sub-sample", "[p10; p60]", "", "", "$\\left| \\widehat{\\gamma}\\right|<50$"),
-                      c("Effective F-Statistic", f_stats_si[1:2], "", f_stats_si[3])),
-                    no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE, omit.stat=c("adj.rsq", "f", "ser", "ll", "aic"), label="results_private_benefits")
-cat(Table_si2, sep = '\n', file = "../tables/results_private_benefits.tex")
-# write_clip(gsub('\\end{table}', '} {\\footnotesize \\parbox[t]{\\textwidth}{\\linespread{1.2}\\selectfont \\textsc{Note:} Standard errors are reported in parentheses. The list of controls can be found in Appendix \\ref{set_controls}. The source of exogenous variation in the belief used in first-stages for the targeted dividend is the random assignment of the income threshold, which determines eligibility to the dividend. The first-stage for the non-targeted dividend exploits instead the discontinuity in the win/lose feedback when the net gain switches from negative to positive.} }\\end{table}', 
-#                     gsub('\\begin{tabular}{@', '\\makebox[\\textwidth][c]{ \\begin{tabular}{@', Table_si2, fixed=TRUE), fixed=T), collapse=' ')
+                       title="Effect of self-interest on acceptance", column.labels = c("\\textit{IV: random target/eligibility}", "$OLS$", "\\textit{IV: discontinuity in feedback}"), column.separate = c(2,1,1),
+                       dep.var.labels = c("Targeted Dividend ($A^T$)", "After Feedback ($A^F$)"), dep.var.caption = "Acceptance (``Yes'' or ``Don't know'' to policy support)", header = FALSE,
+                       covariate.labels = c("Believes does not lose ($G$)", "Initial tax Acceptance ($A^0$)", "",  "Environmentally effective: ``Yes''"),
+                       keep = c("non_perdant", "tax_acceptance"), order = c("non_perdant", "tax_acceptance"), omit.table.layout = 'n', star.cutoffs = NA, 
+                       add.lines = list(
+                         c("Controls: Incomes (piecewise continuous)", "\\checkmark ", "\\checkmark  ", "\\checkmark ", "\\checkmark"), 
+                         c("\\quad estimated gains, socio-demo, other motives ", "", "", "", ""),
+                         c("Controls: Policy assigned", "\\checkmark ", "\\checkmark ", "\\checkmark  ", ""),
+                         c("Sub-sample", "[p10; p60]", "", "", "$\\left| \\widehat{\\gamma}\\right|<50$"),
+                         c("Effective F-Statistic", f_stats_si[1:2], "", f_stats_si[3])),
+                       no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE,
+                       keep.stat = c("n", "rsq"),
+                       label="results_private_benefits")
+
+# CHANGED: save to full path, source handled in LaTeX
+# ORIGINAL: cat(Table_si2, sep = '\n', file = "../tables/results_private_benefits.tex")
+writeLines(Table_si2, "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_5_2.tex")
 
 stargazer(tsls2_si1, tsls2_si2, ols_si3, tsls2_si4,
           type = "text",
@@ -658,20 +715,24 @@ liml_ee1_check
 f_stats_ee <- sprintf("%.1f", round(c(iv_ee1$diagnostics[1,3], iv_eea4$diagnostics[1,3]), 1))
 
 # Table 5.3: first-stage EE
-Table_ee1 <- stargazer(tsls1_ee1, tsls1_eea4, out = "../tables/first_stage_environmental_effectiveness.tex",
-                       title="First stage regressions results for environmental effectiveness", #star.cutoffs = c(0.1, 1e-5, 1e-30),
-                       # "Info on Climate Change and/or on Particulates", "Info on Climate Change only", "Info on Particulates only"
+# CHANGED: save to full path, star.cutoffs=NA, omit.table.layout='n', keep.stat, source handled in LaTeX
+# ORIGINAL: used out= argument and had note
+Table_ee1 <- stargazer(tsls1_ee1, tsls1_eea4,
+                       title="First stage regressions results for environmental effectiveness",
+                       star.cutoffs = NA, omit.table.layout = 'n',
                        covariate.labels = c("Info on Environmental Effectiveness ($Z_{E}$)",  
                                             "Info on Climate Change ($Z_{CC}$)", "Info on Particulate Matter ($Z_{PM}$)", "$Z_{CC} \\times Z_{PM}$"), 
-                       dep.var.labels = c("``Yes''", "not ``No''"), dep.var.caption = "Environmental effectiveness", header = FALSE, #star.cutoffs = NA, omit.table.layout = 'n',
+                       dep.var.labels = c("``Yes''", "not ``No''"), dep.var.caption = "Environmental effectiveness", header = FALSE,
                        keep = c("info", "apres_modifs"), 
                        column.labels = c("(1; 3)", "(A4)"), model.numbers = FALSE,
                        add.lines = list(c("Controls: Socio-demo, other motives,", "\\checkmark ", "\\checkmark "), 
                                         c("\\quad incomes, estimated gains", "", ""),
                                         c("Effective F-Statistic", f_stats_ee)), 
-                       no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE, omit.stat=c("adj.rsq", "f", "ser"), label="first_stage_environmental_effectiveness")
-# write_clip(gsub('\\end{table}', '} {\\footnotesize \\textsc{Note:} In column names, (A4) refer to columns of alternative second stages in Table \\ref{tab:eea}. The information randomly displayed about climate change ($Z_{CC}$) and the effectiveness of carbon taxation ($Z_{E}$) are used as sources of exogenous variation in the belief. We chose the set of instruments that maximizes the effective F-statistics. Our specification is well-founded as the Sargan test does not reject the validity of our over-identification restrictions (p-value of 0.93). See discussion in the main text, Section \\vref{subsec:motive_ee}.} \\end{table}', gsub('\\begin{tabular}{@', '\\makebox[\\textwidth][c]{ \\begin{tabular}{@', 
-#                                                        Table_ee1, fixed=TRUE), fixed=TRUE), collapse=' ')
+                       no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE,
+                       keep.stat = c("n", "rsq"),
+                       label="first_stage_environmental_effectiveness")
+
+writeLines(Table_ee1, "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_5_3.tex")
 
 stargazer(tsls1_ee1, tsls1_eea4,
           type = "text",
@@ -684,19 +745,24 @@ stargazer(tsls1_ee1, tsls1_eea4,
           omit.stat = c("adj.rsq", "f", "ser"))
 
 # Table 5.4: second-stage EE
-Table_ee2 <- stargazer(tsls2_ee1, ols_ee2, tsls2_ee3, title="Effect of believing in environmental effectiveness on approval", star.cutoffs = NA, omit.table.layout = 'n',
-                       covariate.labels = c("Believes in effectiveness ($\\dot{E}$)"), # Environmental effectiveness: ``Yes''
-                       dep.var.labels = c("Approval ($\\dot{A^0}$)", "Acceptance ($A^0$)"), header = FALSE, column.labels = c("$IV$", "$OLS$", "$IV$"), dep.var.caption = "Initial Tax \\& Dividend",
-                       keep = c("efficace"), # "Constant",
-                       # coef = list(NULL, NULL, liml_ee3$coef),
-                       # se = list(NULL, NULL, liml_ee3$sd),
+# CHANGED: removed out= argument, added keep.stat, source handled in LaTeX
+# ORIGINAL: used out= argument with "../tables/ee.tex"
+Table_ee2 <- stargazer(tsls2_ee1, ols_ee2, tsls2_ee3,
+                       title="Effect of believing in environmental effectiveness on approval",
+                       star.cutoffs = NA, omit.table.layout = 'n',
+                       covariate.labels = c("Believes in effectiveness ($\\dot{E}$)"),
+                       dep.var.labels = c("Approval ($\\dot{A^0}$)", "Acceptance ($A^0$)"), header = FALSE,
+                       column.labels = c("$IV$", "$OLS$", "$IV$"), dep.var.caption = "Initial Tax \\& Dividend",
+                       keep = c("efficace"),
                        add.lines = list(c("Instruments: info E.E. \\& C.C. ", "\\checkmark ", "", "\\checkmark "),
                                         c("Controls: Socio-demo, other motives, ", "\\checkmark ", "\\checkmark  ", "\\checkmark "),
                                         c("\\quad incomes, estimated gains", "", "", ""),
-                                        c("Effective F-Statistic", f_stats_ee[1], "", f_stats_ee[1])), out = "../tables/ee.tex",
-                       no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE, omit.stat=c("adj.rsq", "f", "ser", "ll", "aic"), label="tab:ee")
-# write_clip(gsub('\\end{table}', "} {\\footnotesize \\parbox[t]{\\textwidth}{\\linespread{1.2}\\selectfont \\textsc{Note:} Standard errors are reported in parentheses. The list of controls can be found in Appendix \\ref{set_controls}, and first stage results in Table \\vref{first_stage_environmental_effectiveness}. The dependent variable corresponds to either initial approval (answer ``Yes'' to support of the policy) or acceptance (answer not ``No''). The first stage exploits the information randomly displayed about climate change (C.C.) and the effectiveness of carbon taxation (E.E.) as exogenous instruments.}}\\end{table}", 
-#                     gsub('\\begin{tabular}{@', '\\makebox[\\textwidth][c]{ \\begin{tabular}{@', Table_ee2, fixed=TRUE), fixed=TRUE), collapse=' ')
+                                        c("Effective F-Statistic", f_stats_ee[1], "", f_stats_ee[1])),
+                       no.space=TRUE, intercept.bottom=FALSE, intercept.top=TRUE,
+                       keep.stat = c("n", "rsq"),
+                       label="tab:ee")
+
+writeLines(Table_ee2, "/Users/elliewalters/documents/PoliticalEconomy/Project/tables/table_5_4.tex")
 
 stargazer(tsls2_ee1, ols_ee2, tsls2_ee3,
           type = "text",
